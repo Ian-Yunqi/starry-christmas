@@ -1056,38 +1056,36 @@ function cameraAt(time, still = false) {
 function createRadiantStar() {
   const random = seededRandom(48151);
   const metal = document.createElement('canvas');
-  metal.width = metal.height = 384;
+  metal.width = metal.height = 512;
   const ctx = metal.getContext('2d');
-  ctx.translate(192, 192);
-  ctx.scale(3, 3);
+  ctx.translate(256, 256);
+  ctx.scale(4, 4);
 
   const starRadius = 33;
-  const flakeRadius = 46;
+  const flakeRadius = 54;
 
-  // Draw a sculpted faceted crystal blade from (0, r0) to (0, r1) along the negative Y axis.
+  // Draw a crisp sculpted snowflake arm blade along the negative Y axis.
   function drawCrystalArm(context, r0, r1, halfW0, halfW1, tipLen) {
-    // Left sunlit facet
     const leftGrad = context.createLinearGradient(-halfW0, -r0, 0, -r1);
-    leftGrad.addColorStop(0, '#f4fcff');
-    leftGrad.addColorStop(0.55, '#c8e5f8');
+    leftGrad.addColorStop(0, '#ffffff');
+    leftGrad.addColorStop(0.55, '#daf2ff');
     leftGrad.addColorStop(1, '#ffffff');
     context.beginPath();
     context.moveTo(0, -r0);
-    context.lineTo(-halfW0, -r0 - 2.2);
+    context.lineTo(-halfW0, -r0 - 2.0);
     context.lineTo(-halfW1, -r1 + tipLen);
     context.lineTo(0, -r1);
     context.closePath();
     context.fillStyle = leftGrad;
     context.fill();
 
-    // Right cool-ice facet
     const rightGrad = context.createLinearGradient(0, -r0, halfW0, -r1);
-    rightGrad.addColorStop(0, '#7ea4c0');
-    rightGrad.addColorStop(0.5, '#a8cce6');
-    rightGrad.addColorStop(1, '#e6f6ff');
+    rightGrad.addColorStop(0, '#96c2e2');
+    rightGrad.addColorStop(0.5, '#bce0f7');
+    rightGrad.addColorStop(1, '#effaff');
     context.beginPath();
     context.moveTo(0, -r0);
-    context.lineTo(halfW0, -r0 - 2.2);
+    context.lineTo(halfW0, -r0 - 2.0);
     context.lineTo(halfW1, -r1 + tipLen);
     context.lineTo(0, -r1);
     context.closePath();
@@ -1095,45 +1093,52 @@ function createRadiantStar() {
     context.fill();
   }
 
-  // Draw a faceted side-branch sprouting from (0, -yBase) at +/-60 degrees.
+  // Draw bold symmetrical 60-degree V-branches along each snowflake arm.
   function drawBranchPair(context, yBase, length, baseW, tipW) {
     for (const side of [-1, 1]) {
       context.save();
       context.translate(0, -yBase);
       context.rotate(side * Math.PI / 3);
-      // Soft dark backing for crisp contrast over the starry sky
       context.beginPath();
-      context.moveTo(0, 0.5);
-      context.lineTo(-baseW * 1.15, -1.6);
-      context.lineTo(-tipW * 1.15, -length + 2.2);
-      context.lineTo(0, -length - 0.8);
-      context.lineTo(tipW * 1.15, -length + 2.2);
-      context.lineTo(baseW * 1.15, -1.6);
+      context.moveTo(0, 0.8);
+      context.lineTo(-baseW * 1.32, -1.8);
+      context.lineTo(-tipW * 1.32, -length + 2.4);
+      context.lineTo(0, -length - 1.0);
+      context.lineTo(tipW * 1.32, -length + 2.4);
+      context.lineTo(baseW * 1.32, -1.8);
       context.closePath();
-      context.fillStyle = 'rgba(18, 42, 68, .48)';
+      context.fillStyle = 'rgba(10, 26, 48, .58)';
       context.fill();
 
-      drawCrystalArm(context, 0, length, baseW, tipW, 2.6);
+      drawCrystalArm(context, 0, length, baseW, tipW, 3.0);
 
-      // Luminous center frost ridge
       context.beginPath();
       context.moveTo(0, -0.5);
-      context.lineTo(0, -length + 0.5);
-      context.strokeStyle = 'rgba(248, 253, 255, .86)';
-      context.lineWidth = 0.58;
+      context.lineTo(0, -length + 0.6);
+      context.strokeStyle = 'rgba(255, 255, 255, .92)';
+      context.lineWidth = 0.72;
       context.stroke();
       context.restore();
     }
   }
 
-  // Draw a faceted diamond crystal bud at (0, -yPos).
+  // Draw a faceted crystal diamond tip/bud along the arm.
   function drawDiamond(context, yPos, halfW, halfH) {
     context.beginPath();
+    context.moveTo(0, -yPos - halfH - 0.8);
+    context.lineTo(halfW + 0.8, -yPos);
+    context.lineTo(0, -yPos + halfH + 0.8);
+    context.lineTo(-halfW - 0.8, -yPos);
+    context.closePath();
+    context.fillStyle = 'rgba(10, 26, 48, .48)';
+    context.fill();
+
+    context.beginPath();
     context.moveTo(0, -yPos - halfH);
     context.lineTo(-halfW, -yPos);
     context.lineTo(0, -yPos + halfH);
     context.closePath();
-    context.fillStyle = '#effaff';
+    context.fillStyle = '#f8fdff';
     context.fill();
 
     context.beginPath();
@@ -1141,7 +1146,7 @@ function createRadiantStar() {
     context.lineTo(halfW, -yPos);
     context.lineTo(0, -yPos + halfH);
     context.closePath();
-    context.fillStyle = '#9ac2df';
+    context.fillStyle = '#a8d1ec';
     context.fill();
 
     context.beginPath();
@@ -1150,230 +1155,139 @@ function createRadiantStar() {
     context.lineTo(0, -yPos + halfH);
     context.lineTo(-halfW, -yPos);
     context.closePath();
-    context.strokeStyle = 'rgba(236, 250, 255, .82)';
-    context.lineWidth = 0.45;
+    context.strokeStyle = 'rgba(255, 255, 255, .90)';
+    context.lineWidth = 0.55;
     context.stroke();
   }
 
-  // Subtle ice-blue under-glow so the lacy snowflake pops cleanly.
-  const underGlow = ctx.createRadialGradient(0, 0, 2, 0, 0, 52);
-  underGlow.addColorStop(0, 'rgba(218, 244, 255, .42)');
-  underGlow.addColorStop(0.55, 'rgba(148, 206, 248, .18)');
-  underGlow.addColorStop(1, 'rgba(120, 185, 240, 0)');
-  ctx.fillStyle = underGlow;
-  ctx.fillRect(-56, -56, 112, 112);
-
-  // Delicate hexagonal filigree web linking the 6 main arms.
+  // Open hexagonal crystal ring linking the 6 arms (lacy hollow snowflake center).
   ctx.save();
   ctx.beginPath();
   for (let i = 0; i < 6; i++) {
     const a = -Math.PI / 2 + i * Math.PI / 3;
-    const x = Math.cos(a) * 15.5;
-    const y = Math.sin(a) * 15.5;
+    const x = Math.cos(a) * 14.0;
+    const y = Math.sin(a) * 14.0;
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
   }
   ctx.closePath();
-  ctx.strokeStyle = 'rgba(18, 42, 68, .42)';
-  ctx.lineWidth = 2.1;
+  ctx.strokeStyle = 'rgba(10, 26, 48, .52)';
+  ctx.lineWidth = 3.2;
   ctx.stroke();
-  ctx.strokeStyle = 'rgba(220, 243, 255, .78)';
-  ctx.lineWidth = 0.95;
+  ctx.strokeStyle = 'rgba(232, 248, 255, .94)';
+  ctx.lineWidth = 1.65;
   ctx.stroke();
   ctx.restore();
 
-  // 6 shorter intermediate crystal needles at the 30-degree half-angles.
-  for (let arm = 0; arm < 6; arm++) {
-    ctx.save();
-    ctx.rotate(-Math.PI / 2 + (arm + 0.5) * Math.PI / 3);
-    ctx.beginPath();
-    ctx.moveTo(0, -8);
-    ctx.lineTo(0, -22.5);
-    ctx.strokeStyle = 'rgba(18, 42, 68, .44)';
-    ctx.lineWidth = 2.0;
-    ctx.stroke();
-    drawCrystalArm(ctx, 8, 22.5, 1.35, 0.75, 2.8);
-    drawDiamond(ctx, 20.5, 2.2, 3.3);
-    ctx.restore();
-  }
-
-  // 6 primary dendritic snowflake arms with sculpted 3D crystal facets.
+  // 6 crisp primary dendritic snowflake arms with generous open space between arms.
   for (let arm = 0; arm < 6; arm++) {
     ctx.save();
     ctx.rotate(arm * Math.PI / 3);
 
-    // Subtle dark-ice halo behind main spine for readability.
+    // Subtle dark-ice contour shadow so the delicate snowflake reads cleanly.
     ctx.beginPath();
-    ctx.moveTo(0, -5);
-    ctx.lineTo(-2.7, -11);
-    ctx.lineTo(-1.45, -flakeRadius + 5.5);
+    ctx.moveTo(0, -4.5);
+    ctx.lineTo(-2.4, -8);
+    ctx.lineTo(-1.8, -flakeRadius + 2.5);
     ctx.lineTo(0, -flakeRadius - 1.2);
-    ctx.lineTo(1.45, -flakeRadius + 5.5);
-    ctx.lineTo(2.7, -11);
+    ctx.lineTo(1.8, -flakeRadius + 2.5);
+    ctx.lineTo(2.4, -8);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(15, 36, 62, .50)';
+    ctx.fillStyle = 'rgba(10, 26, 48, .55)';
     ctx.fill();
 
-    // Three ornate tiers of 60-degree dendritic side-branches.
-    drawBranchPair(ctx, 16.5, 11.8, 1.45, 0.75);
-    drawBranchPair(ctx, 26.8, 13.8, 1.40, 0.70);
-    drawBranchPair(ctx, 35.8, 8.2, 1.15, 0.55);
+    // Three unmistakable pairs of bold 60-degree snowflake V-branches + fine tip fork.
+    drawBranchPair(ctx, 18.0, 14.5, 1.75, 1.05);
+    drawBranchPair(ctx, 30.5, 17.0, 1.70, 1.00);
+    drawBranchPair(ctx, 42.0, 11.2, 1.45, 0.85);
+    drawBranchPair(ctx, 49.0, 5.8, 1.10, 0.65);
 
-    // Primary faceted crystal shaft.
-    drawCrystalArm(ctx, 6.5, flakeRadius, 2.15, 1.05, 5.2);
+    // Slender, even snowflake crystal stem (not a tapered star spike).
+    drawCrystalArm(ctx, 4.5, flakeRadius, 1.85, 1.35, 3.2);
 
-    // Faceted spearhead diamond near tip and tiny frost jewel along shaft.
-    drawDiamond(ctx, flakeRadius - 3.6, 3.0, 4.6);
-    drawDiamond(ctx, 21.5, 2.2, 3.0);
+    // Delicate hexagonal frost petal at tip & subtle mid-arm crystal bead.
+    drawDiamond(ctx, flakeRadius - 1.2, 2.3, 3.0);
+    drawDiamond(ctx, 24.0, 2.1, 2.5);
 
-    // Bright specular spine ridge.
-    const spine = ctx.createLinearGradient(0, -6, 0, -flakeRadius);
-    spine.addColorStop(0, 'rgba(255, 255, 255, .95)');
-    spine.addColorStop(0.55, 'rgba(228, 248, 255, .65)');
-    spine.addColorStop(1, 'rgba(255, 255, 255, .92)');
-    ctx.strokeStyle = spine;
-    ctx.lineWidth = 0.78;
+    // Crisp bright center spine.
+    ctx.strokeStyle = 'rgba(255, 255, 255, .96)';
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
-    ctx.moveTo(0, -6.5);
+    ctx.moveTo(0, -5.0);
     ctx.lineTo(0, -flakeRadius + 0.5);
     ctx.stroke();
 
     ctx.restore();
   }
 
-  // Faceted hexagonal ice-prism core at the center of the snowflake.
-  const hexVerts = Array.from({ length: 6 }, (_, i) => {
+  // Hollow lacy hexagonal crystal center (no solid star center).
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
     const a = -Math.PI / 2 + i * Math.PI / 3;
-    return [Math.cos(a) * 10.6, Math.sin(a) * 10.6];
-  });
-  const brightIce = ['#e8f8ff', '#f7fdff', '#b9daf0', '#def2fc', '#9ec5e0', '#edf9ff'];
-  const coolIce = ['#5d83a3', '#8fb6d4', '#4f7494', '#7ea8c9', '#567c9c', '#98bedb'];
-  hexVerts.forEach(([x, y], index) => {
-    const [nx, ny] = hexVerts[(index + 1) % 6];
-    const grad = ctx.createLinearGradient(0, 0, (x + nx) * 0.6, (y + ny) * 0.6);
-    grad.addColorStop(0, brightIce[index]);
-    grad.addColorStop(1, coolIce[index]);
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(x, y);
-    ctx.lineTo(nx, ny);
-    ctx.closePath();
-    ctx.fillStyle = grad;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(236, 251, 255, .65)';
-    ctx.lineWidth = 0.45;
-    ctx.stroke();
-  });
-
-  // Fine frosty sparkle flecks across the crystal arms.
-  for (let i = 0; i < 60; i++) {
-    const arm = Math.floor(random() * 6);
-    const a = -Math.PI / 2 + arm * Math.PI / 3 + (random() - 0.5) * 0.28;
-    const d = 8 + random() * (flakeRadius - 10);
-    ctx.fillStyle = `rgba(248, 254, 255, ${0.35 + random() * 0.55})`;
-    ctx.beginPath();
-    ctx.arc(Math.cos(a) * d, Math.sin(a) * d, 0.35 + random() * 0.55, 0, TAU);
-    ctx.fill();
+    const x = Math.cos(a) * 6.2;
+    const y = Math.sin(a) * 6.2;
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(195, 232, 252, .32)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(248, 253, 255, .95)';
+  ctx.lineWidth = 1.45;
+  ctx.stroke();
+  ctx.restore();
 
+  // Soft circular icy-blue aura ONLY — no starburst rays so it reads purely as a snowflake.
   const corona = document.createElement('canvas');
-  corona.width = corona.height = 768;
+  corona.width = corona.height = 512;
   const optics = corona.getContext('2d');
-  optics.translate(384, 384);
+  optics.translate(256, 256);
   optics.scale(2, 2);
 
-  const glow = optics.createRadialGradient(0, 0, 4, 0, 0, 122);
-  glow.addColorStop(0, 'rgba(212,244,255,.44)');
-  glow.addColorStop(.20, 'rgba(154,221,255,.24)');
-  glow.addColorStop(.42, 'rgba(96,176,246,.11)');
-  glow.addColorStop(.68, 'rgba(70,138,222,.042)');
-  glow.addColorStop(1, 'rgba(70,138,222,0)');
+  const glow = optics.createRadialGradient(0, 0, 8, 0, 0, 108);
+  glow.addColorStop(0, 'rgba(210, 242, 255, .36)');
+  glow.addColorStop(.26, 'rgba(154, 218, 255, .20)');
+  glow.addColorStop(.55, 'rgba(98, 174, 244, .08)');
+  glow.addColorStop(1, 'rgba(70, 138, 222, 0)');
   optics.fillStyle = glow;
-  optics.fillRect(-122, -122, 244, 244);
+  optics.fillRect(-108, -108, 216, 216);
 
-  // 6-fold primary icy rays aligned with the snowflake arms, plus delicate intermediate glints.
-  const rays = [
-    [-Math.PI / 2, 134, 1.35, .62], [Math.PI / 2, 126, 1.30, .58],
-    [-Math.PI / 6, 138, 1.35, .62], [5 * Math.PI / 6, 130, 1.30, .58],
-    [Math.PI / 6, 134, 1.30, .60], [-5 * Math.PI / 6, 132, 1.30, .60],
-    [0, 108, 0.85, .42], [Math.PI, 104, 0.85, .40],
-    [-Math.PI / 3, 86, 0.72, .34], [2 * Math.PI / 3, 86, 0.72, .34],
-    [Math.PI / 3, 84, 0.72, .34], [-2 * Math.PI / 3, 84, 0.72, .34],
-  ];
-
-  for (const [angle, length, width, alpha] of rays) {
-    optics.save();
-    optics.rotate(angle);
-    const soft = optics.createLinearGradient(0, 0, length, 0);
-    soft.addColorStop(0, `rgba(145,205,255,${alpha * .34})`);
-    soft.addColorStop(.57, `rgba(101,172,249,${alpha * .12})`);
-    soft.addColorStop(1, 'rgba(101,172,249,0)');
-    optics.fillStyle = soft;
-    optics.beginPath();
-    optics.moveTo(0, -width * 4.5);
-    optics.quadraticCurveTo(length * .37, -width * .38, length, 0);
-    optics.quadraticCurveTo(length * .37, width * .38, 0, width * 4.5);
-    optics.closePath();
-    optics.fill();
-
-    const sharp = optics.createLinearGradient(0, 0, length, 0);
-    sharp.addColorStop(0, `rgba(250,255,255,${alpha})`);
-    sharp.addColorStop(.26, `rgba(229,249,255,${alpha * .92})`);
-    sharp.addColorStop(.58, `rgba(175,223,253,${alpha * .45})`);
-    sharp.addColorStop(1, 'rgba(148,201,248,0)');
-    optics.fillStyle = sharp;
-    optics.beginPath();
-    optics.moveTo(0, -width);
-    optics.quadraticCurveTo(length * .34, -width * .39, length, 0);
-    optics.quadraticCurveTo(length * .34, width * .39, 0, width);
-    optics.closePath();
-    optics.fill();
-    optics.restore();
-  }
-
-  const glints = Array.from({ length: 15 }, () => ({
-    angle: random() * TAU, distance: 42 + random() * 52,
-    phase: random() * TAU, size: .28 + random() ** 1.8 * .92,
+  const glints = Array.from({ length: 12 }, () => ({
+    angle: random() * TAU, distance: 46 + random() * 38,
+    phase: random() * TAU, size: .32 + random() ** 1.8 * .95,
   }));
 
   return function drawRadiantStar(context, time, star, camera) {
     const screen = projectScenePoint(camera, star.x, star.y, star.z);
-    const size = screen.scale * star.radius * 225 / starRadius;
+    const size = screen.scale * star.radius * 275 / starRadius;
     const settle = smooth(SETTINGS.phases.ribbonEnd - .1, SETTINGS.phases.crown + .45, time);
-    const breathe = .96 + .04 * Math.sin(time * 1.73);
+    const breathe = .97 + .03 * Math.sin(time * 1.55);
     const impact = clamp((star.light - .93) * 2.15);
     context.save();
     context.translate((screen.x + 1) * 800, (1 - screen.y) * 450);
     context.scale(size, size);
 
-    const spread = (.62 + .40 * settle + .11 * impact) * breathe;
-    const radius = 192 * spread;
-    context.globalAlpha = .68 + .18 * settle + .06 * impact;
+    const spread = (.62 + .34 * settle + .10 * impact) * breathe;
+    const radius = 128 * spread;
+    context.globalAlpha = .58 + .20 * settle + .06 * impact;
     context.drawImage(corona, -radius, -radius, radius * 2, radius * 2);
 
-    context.fillStyle = '#d8f8ff';
+    context.fillStyle = '#e0f8ff';
     for (const glint of glints) {
-      const blink = (.5 + .5 * Math.sin(glint.phase + time * 1.70)) ** 3;
+      const blink = (.5 + .5 * Math.sin(glint.phase + time * 1.65)) ** 3;
       const distance = glint.distance * spread;
-      context.globalAlpha = blink * (.34 + .26 * settle);
+      context.globalAlpha = blink * (.30 + .24 * settle);
       context.beginPath();
       context.arc(Math.cos(glint.angle) * distance, Math.sin(glint.angle) * distance, glint.size, 0, TAU);
       context.fill();
     }
 
     context.save();
-    context.rotate(star.roll + settle * Math.sin(time * .48) * .12);
+    context.rotate(star.roll + settle * time * 0.14);
     context.scale(Math.cos(star.yaw), 1);
-    context.globalAlpha = .99;
+    context.globalAlpha = 1;
     context.drawImage(metal, -64, -64, 128, 128);
-
-    const center = context.createRadialGradient(0, 0, 0, 0, 0, 12);
-    center.addColorStop(0, 'rgba(255,255,255,.78)');
-    center.addColorStop(.28, 'rgba(232,253,255,.42)');
-    center.addColorStop(1, 'rgba(166,218,253,0)');
-    context.globalAlpha = .52 + .22 * settle + .12 * impact;
-    context.fillStyle = center;
-    context.fillRect(-12, -12, 24, 24);
     context.restore();
     context.restore();
   };
