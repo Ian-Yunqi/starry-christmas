@@ -1064,179 +1064,89 @@ function createRadiantStar() {
   const starRadius = 33;
   const flakeRadius = 54;
 
-  // Draw a crisp sculpted snowflake arm blade along the negative Y axis.
-  function drawCrystalArm(context, r0, r1, halfW0, halfW1, tipLen) {
-    const leftGrad = context.createLinearGradient(-halfW0, -r0, 0, -r1);
-    leftGrad.addColorStop(0, '#ffffff');
-    leftGrad.addColorStop(0.55, '#daf2ff');
-    leftGrad.addColorStop(1, '#ffffff');
-    context.beginPath();
-    context.moveTo(0, -r0);
-    context.lineTo(-halfW0, -r0 - 2.0);
-    context.lineTo(-halfW1, -r1 + tipLen);
-    context.lineTo(0, -r1);
-    context.closePath();
-    context.fillStyle = leftGrad;
-    context.fill();
-
-    const rightGrad = context.createLinearGradient(0, -r0, halfW0, -r1);
-    rightGrad.addColorStop(0, '#96c2e2');
-    rightGrad.addColorStop(0.5, '#bce0f7');
-    rightGrad.addColorStop(1, '#effaff');
-    context.beginPath();
-    context.moveTo(0, -r0);
-    context.lineTo(halfW0, -r0 - 2.0);
-    context.lineTo(halfW1, -r1 + tipLen);
-    context.lineTo(0, -r1);
-    context.closePath();
-    context.fillStyle = rightGrad;
-    context.fill();
-  }
-
-  // Draw bold symmetrical 60-degree V-branches along each snowflake arm.
-  function drawBranchPair(context, yBase, length, baseW, tipW) {
+  // Pure 6-branch classic winter snowflake (no hexagon rings, no star rays).
+  function drawPureBranch(context, yBase, length, halfW) {
     for (const side of [-1, 1]) {
       context.save();
       context.translate(0, -yBase);
       context.rotate(side * Math.PI / 3);
+      context.lineCap = 'round';
+      // Soft dark-ice backing for crisp silhouette readability.
       context.beginPath();
-      context.moveTo(0, 0.8);
-      context.lineTo(-baseW * 1.32, -1.8);
-      context.lineTo(-tipW * 1.32, -length + 2.4);
-      context.lineTo(0, -length - 1.0);
-      context.lineTo(tipW * 1.32, -length + 2.4);
-      context.lineTo(baseW * 1.32, -1.8);
-      context.closePath();
-      context.fillStyle = 'rgba(10, 26, 48, .58)';
-      context.fill();
+      context.moveTo(0, 0);
+      context.lineTo(0, -length);
+      context.strokeStyle = 'rgba(10, 26, 48, .55)';
+      context.lineWidth = halfW * 2 + 2.2;
+      context.stroke();
 
-      drawCrystalArm(context, 0, length, baseW, tipW, 3.0);
+      // Main frosted crystal stroke.
+      const grad = context.createLinearGradient(0, 0, 0, -length);
+      grad.addColorStop(0, '#daf2ff');
+      grad.addColorStop(0.55, '#f6fdff');
+      grad.addColorStop(1, '#ffffff');
+      context.strokeStyle = grad;
+      context.lineWidth = halfW * 2;
+      context.stroke();
 
-      context.beginPath();
-      context.moveTo(0, -0.5);
-      context.lineTo(0, -length + 0.6);
-      context.strokeStyle = 'rgba(255, 255, 255, .92)';
-      context.lineWidth = 0.72;
+      // Bright specular core line.
+      context.strokeStyle = 'rgba(255, 255, 255, .95)';
+      context.lineWidth = Math.max(0.7, halfW * 0.72);
       context.stroke();
       context.restore();
     }
   }
 
-  // Draw a faceted crystal diamond tip/bud along the arm.
-  function drawDiamond(context, yPos, halfW, halfH) {
-    context.beginPath();
-    context.moveTo(0, -yPos - halfH - 0.8);
-    context.lineTo(halfW + 0.8, -yPos);
-    context.lineTo(0, -yPos + halfH + 0.8);
-    context.lineTo(-halfW - 0.8, -yPos);
-    context.closePath();
-    context.fillStyle = 'rgba(10, 26, 48, .48)';
-    context.fill();
-
-    context.beginPath();
-    context.moveTo(0, -yPos - halfH);
-    context.lineTo(-halfW, -yPos);
-    context.lineTo(0, -yPos + halfH);
-    context.closePath();
-    context.fillStyle = '#f8fdff';
-    context.fill();
-
-    context.beginPath();
-    context.moveTo(0, -yPos - halfH);
-    context.lineTo(halfW, -yPos);
-    context.lineTo(0, -yPos + halfH);
-    context.closePath();
-    context.fillStyle = '#a8d1ec';
-    context.fill();
-
-    context.beginPath();
-    context.moveTo(0, -yPos - halfH);
-    context.lineTo(halfW, -yPos);
-    context.lineTo(0, -yPos + halfH);
-    context.lineTo(-halfW, -yPos);
-    context.closePath();
-    context.strokeStyle = 'rgba(255, 255, 255, .90)';
-    context.lineWidth = 0.55;
-    context.stroke();
-  }
-
-  // Open hexagonal crystal ring linking the 6 arms (lacy hollow snowflake center).
-  ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 3;
-    const x = Math.cos(a) * 14.0;
-    const y = Math.sin(a) * 14.0;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.strokeStyle = 'rgba(10, 26, 48, .52)';
-  ctx.lineWidth = 3.2;
-  ctx.stroke();
-  ctx.strokeStyle = 'rgba(232, 248, 255, .94)';
-  ctx.lineWidth = 1.65;
-  ctx.stroke();
-  ctx.restore();
-
-  // 6 crisp primary dendritic snowflake arms with generous open space between arms.
   for (let arm = 0; arm < 6; arm++) {
     ctx.save();
     ctx.rotate(arm * Math.PI / 3);
+    ctx.lineCap = 'round';
 
-    // Subtle dark-ice contour shadow so the delicate snowflake reads cleanly.
+    // Subtle dark-ice shadow behind main stem.
     ctx.beginPath();
-    ctx.moveTo(0, -4.5);
-    ctx.lineTo(-2.4, -8);
-    ctx.lineTo(-1.8, -flakeRadius + 2.5);
-    ctx.lineTo(0, -flakeRadius - 1.2);
-    ctx.lineTo(1.8, -flakeRadius + 2.5);
-    ctx.lineTo(2.4, -8);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(10, 26, 48, .55)';
-    ctx.fill();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -flakeRadius);
+    ctx.strokeStyle = 'rgba(10, 26, 48, .56)';
+    ctx.lineWidth = 6.0;
+    ctx.stroke();
 
-    // Three unmistakable pairs of bold 60-degree snowflake V-branches + fine tip fork.
-    drawBranchPair(ctx, 18.0, 14.5, 1.75, 1.05);
-    drawBranchPair(ctx, 30.5, 17.0, 1.70, 1.00);
-    drawBranchPair(ctx, 42.0, 11.2, 1.45, 0.85);
-    drawBranchPair(ctx, 49.0, 5.8, 1.10, 0.65);
+    // Three graceful V-shaped snowflake branches + delicate tip fork (classic snowflake silhouette).
+    drawPureBranch(ctx, 16.5, 13.5, 1.55);
+    drawPureBranch(ctx, 29.5, 16.0, 1.50);
+    drawPureBranch(ctx, 41.5, 10.5, 1.30);
+    drawPureBranch(ctx, 49.0, 5.2, 1.00);
 
-    // Slender, even snowflake crystal stem (not a tapered star spike).
-    drawCrystalArm(ctx, 4.5, flakeRadius, 1.85, 1.35, 3.2);
-
-    // Delicate hexagonal frost petal at tip & subtle mid-arm crystal bead.
-    drawDiamond(ctx, flakeRadius - 1.2, 2.3, 3.0);
-    drawDiamond(ctx, 24.0, 2.1, 2.5);
-
-    // Crisp bright center spine.
-    ctx.strokeStyle = 'rgba(255, 255, 255, .96)';
-    ctx.lineWidth = 0.9;
+    // Main frosty crystal stem.
+    const stemGrad = ctx.createLinearGradient(0, 0, 0, -flakeRadius);
+    stemGrad.addColorStop(0, '#e2f5ff');
+    stemGrad.addColorStop(0.5, '#f8fdff');
+    stemGrad.addColorStop(1, '#ffffff');
     ctx.beginPath();
-    ctx.moveTo(0, -5.0);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, -flakeRadius);
+    ctx.strokeStyle = stemGrad;
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    // Fine luminous highlight along the stem.
+    ctx.beginPath();
+    ctx.moveTo(0, -1);
     ctx.lineTo(0, -flakeRadius + 0.5);
+    ctx.strokeStyle = 'rgba(255, 255, 255, .96)';
+    ctx.lineWidth = 1.25;
     ctx.stroke();
 
     ctx.restore();
   }
 
-  // Hollow lacy hexagonal crystal center (no solid star center).
-  ctx.save();
+  // Tiny soft frost center point where the 6 branches meet cleanly (no hexagon).
+  const hub = ctx.createRadialGradient(0, 0, 0, 0, 0, 4.2);
+  hub.addColorStop(0, '#ffffff');
+  hub.addColorStop(0.65, '#dff4ff');
+  hub.addColorStop(1, 'rgba(210, 240, 255, 0)');
+  ctx.fillStyle = hub;
   ctx.beginPath();
-  for (let i = 0; i < 6; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 3;
-    const x = Math.cos(a) * 6.2;
-    const y = Math.sin(a) * 6.2;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(195, 232, 252, .32)';
+  ctx.arc(0, 0, 4.2, 0, TAU);
   ctx.fill();
-  ctx.strokeStyle = 'rgba(248, 253, 255, .95)';
-  ctx.lineWidth = 1.45;
-  ctx.stroke();
-  ctx.restore();
 
   // Soft circular icy-blue aura ONLY — no starburst rays so it reads purely as a snowflake.
   const corona = document.createElement('canvas');
