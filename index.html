@@ -1060,144 +1060,203 @@ function createRadiantStar() {
   const ctx = metal.getContext('2d');
   ctx.translate(256, 256);
   ctx.scale(4, 4);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
 
   const starRadius = 33;
-  const flakeRadius = 54;
+  const flakeRadius = 48;
+  const grains = ['#7ebceb', '#a8dbff', '#d4f3ff', '#f4fcff', '#ffffff'];
 
-  // Pure 6-branch classic winter snowflake (no hexagon rings, no star rays).
-  function drawPureBranch(context, yBase, length, halfW) {
-    for (const side of [-1, 1]) {
-      context.save();
-      context.translate(0, -yBase);
-      context.rotate(side * Math.PI / 3);
-      context.lineCap = 'round';
-      // Soft dark-ice backing for crisp silhouette readability.
-      context.beginPath();
-      context.moveTo(0, 0);
-      context.lineTo(0, -length);
-      context.strokeStyle = 'rgba(10, 26, 48, .55)';
-      context.lineWidth = halfW * 2 + 2.2;
-      context.stroke();
-
-      // Main frosted crystal stroke.
-      const grad = context.createLinearGradient(0, 0, 0, -length);
-      grad.addColorStop(0, '#daf2ff');
-      grad.addColorStop(0.55, '#f6fdff');
-      grad.addColorStop(1, '#ffffff');
-      context.strokeStyle = grad;
-      context.lineWidth = halfW * 2;
-      context.stroke();
-
-      // Bright specular core line.
-      context.strokeStyle = 'rgba(255, 255, 255, .95)';
-      context.lineWidth = Math.max(0.7, halfW * 0.72);
-      context.stroke();
-      context.restore();
-    }
-  }
-
-  for (let arm = 0; arm < 6; arm++) {
+  // Gossamer stardust-light stroke matching the glowing particle Christmas tree.
+  function stardustStroke(points, strength = 1, widthScale = 1, density = 1) {
     ctx.save();
-    ctx.rotate(arm * Math.PI / 3);
-    ctx.lineCap = 'round';
-
-    // Subtle dark-ice shadow behind main stem.
     ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, -flakeRadius);
-    ctx.strokeStyle = 'rgba(10, 26, 48, .56)';
-    ctx.lineWidth = 6.0;
+    ctx.moveTo(...points[0]);
+    for (let i = 1; i < points.length; i++) ctx.lineTo(...points[i]);
+
+    // Soft atmospheric ice-blue glow underneath
+    ctx.strokeStyle = '#6db5f2';
+    ctx.globalAlpha = 0.22 * strength;
+    ctx.lineWidth = 4.2 * widthScale;
     ctx.stroke();
 
-    // Three graceful V-shaped snowflake branches + delicate tip fork (classic snowflake silhouette).
-    drawPureBranch(ctx, 16.5, 13.5, 1.55);
-    drawPureBranch(ctx, 29.5, 16.0, 1.50);
-    drawPureBranch(ctx, 41.5, 10.5, 1.30);
-    drawPureBranch(ctx, 49.0, 5.2, 1.00);
-
-    // Main frosty crystal stem.
-    const stemGrad = ctx.createLinearGradient(0, 0, 0, -flakeRadius);
-    stemGrad.addColorStop(0, '#e2f5ff');
-    stemGrad.addColorStop(0.5, '#f8fdff');
-    stemGrad.addColorStop(1, '#ffffff');
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.lineTo(0, -flakeRadius);
-    ctx.strokeStyle = stemGrad;
-    ctx.lineWidth = 3.5;
+    // Inner luminous frost veil
+    ctx.strokeStyle = '#bce6ff';
+    ctx.globalAlpha = 0.44 * strength;
+    ctx.lineWidth = 2.0 * widthScale;
     ctx.stroke();
 
-    // Fine luminous highlight along the stem.
-    ctx.beginPath();
-    ctx.moveTo(0, -1);
-    ctx.lineTo(0, -flakeRadius + 0.5);
-    ctx.strokeStyle = 'rgba(255, 255, 255, .96)';
-    ctx.lineWidth = 1.25;
+    // Fine crystalline filament core
+    ctx.strokeStyle = '#f4fcff';
+    ctx.globalAlpha = 0.88 * strength;
+    ctx.lineWidth = 0.92 * widthScale;
     ctx.stroke();
 
+    // Organic shimmering stardust grains hugging the branch
+    for (let i = 1; i < points.length; i++) {
+      const [x0, y0] = points[i - 1];
+      const [x1, y1] = points[i];
+      const len = Math.hypot(x1 - x0, y1 - y0);
+      const count = Math.max(2, Math.round(len * 0.95 * density));
+      for (let p = 0; p < count; p++) {
+        const t = (p + random()) / count;
+        const scatter = (random() ** 2.4) * 2.15 * widthScale;
+        const dir = random() * TAU;
+        const x = mix(x0, x1, t) + Math.cos(dir) * scatter;
+        const y = mix(y0, y1, t) + Math.sin(dir) * scatter;
+        const bright = random();
+        ctx.globalAlpha = strength * (0.28 + 0.68 * bright);
+        ctx.fillStyle = grains[Math.floor(random() * grains.length)];
+        ctx.beginPath();
+        ctx.arc(x, y, 0.34 + (bright ** 2.1) * 1.05, 0, TAU);
+        ctx.fill();
+      }
+    }
     ctx.restore();
   }
 
-  // Tiny soft frost center point where the 6 branches meet cleanly (no hexagon).
-  const hub = ctx.createRadialGradient(0, 0, 0, 0, 0, 4.2);
-  hub.addColorStop(0, '#ffffff');
-  hub.addColorStop(0.65, '#dff4ff');
-  hub.addColorStop(1, 'rgba(210, 240, 255, 0)');
-  ctx.fillStyle = hub;
-  ctx.beginPath();
-  ctx.arc(0, 0, 4.2, 0, TAU);
-  ctx.fill();
+  function lightBead(x, y, radius, alpha) {
+    const bloom = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    bloom.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    bloom.addColorStop(0.28, 'rgba(218, 245, 255, 0.82)');
+    bloom.addColorStop(0.62, 'rgba(130, 198, 250, 0.28)');
+    bloom.addColorStop(1, 'rgba(100, 175, 245, 0)');
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = bloom;
+    ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
 
-  // Soft circular icy-blue aura ONLY — no starburst rays so it reads purely as a snowflake.
+  // Soft translucent ice-crystal bloom behind the center so the branches melt naturally into light.
+  lightBead(0, 0, 20, 0.34);
+
+  // 6 gossamer, gracefully branching dendritic snowflake arms (no hexagon, no cartoon outline).
+  for (let arm = 0; arm < 6; arm++) {
+    ctx.save();
+    ctx.rotate(arm * Math.PI / 3);
+
+    // Main delicate crystal stem tapering gently toward the luminous tip
+    stardustStroke([[0, 0], [0, -flakeRadius * 0.56]], 0.96, 1.05, 1.15);
+    stardustStroke([[0, -flakeRadius * 0.52], [0, -flakeRadius]], 0.92, 0.82, 1.05);
+
+    // Graceful curved dendritic fern-like side branches (3 airy tiers per arm)
+    for (const side of [-1, 1]) {
+      // Lower long feathery plume with tiny sub-twig
+      stardustStroke([
+        [0, -14.5],
+        [side * 7.8, -19.8],
+        [side * 13.8, -23.4],
+      ], 0.84, 0.78, 1.0);
+      stardustStroke([
+        [side * 6.8, -19.1],
+        [side * 8.4, -24.4],
+      ], 0.62, 0.56, 0.85);
+
+      // Middle elegant curved branch with delicate sub-feathers
+      stardustStroke([
+        [0, -25.8],
+        [side * 8.4, -31.0],
+        [side * 14.2, -34.2],
+      ], 0.86, 0.74, 1.0);
+      stardustStroke([
+        [side * 7.2, -30.3],
+        [side * 8.8, -35.4],
+      ], 0.58, 0.52, 0.8);
+
+      // Upper fine crystalline fork cradling the tip
+      stardustStroke([
+        [0, -36.5],
+        [side * 5.8, -40.5],
+        [side * 9.2, -42.4],
+      ], 0.78, 0.64, 0.9);
+
+      // Tiny delicate crown V-tips near the apex
+      stardustStroke([
+        [0, -43.2],
+        [side * 3.4, -46.2],
+      ], 0.68, 0.52, 0.8);
+
+      // Soft starlight dewdrops on main branch tips
+      lightBead(side * 13.8, -23.4, 2.8, 0.45);
+      lightBead(side * 14.2, -34.2, 3.0, 0.50);
+      lightBead(side * 9.2, -42.4, 2.5, 0.42);
+    }
+
+    // Fine glowing crystal tip at the end of each of the 6 arms
+    lightBead(0, -flakeRadius, 5.2, 0.78);
+    ctx.restore();
+  }
+
+  // Luminous soft frost-light heart where all 6 branches dissolve into starlight
+  lightBead(0, 0, 9.5, 0.82);
+
+  // Airy circular ice-blue halo glow (blends seamlessly with the tree's bloom)
   const corona = document.createElement('canvas');
   corona.width = corona.height = 512;
   const optics = corona.getContext('2d');
   optics.translate(256, 256);
   optics.scale(2, 2);
 
-  const glow = optics.createRadialGradient(0, 0, 8, 0, 0, 108);
-  glow.addColorStop(0, 'rgba(210, 242, 255, .36)');
-  glow.addColorStop(.26, 'rgba(154, 218, 255, .20)');
-  glow.addColorStop(.55, 'rgba(98, 174, 244, .08)');
+  const glow = optics.createRadialGradient(0, 0, 4, 0, 0, 118);
+  glow.addColorStop(0, 'rgba(218, 246, 255, .44)');
+  glow.addColorStop(.22, 'rgba(154, 219, 255, .24)');
+  glow.addColorStop(.50, 'rgba(96, 174, 246, .10)');
+  glow.addColorStop(.78, 'rgba(72, 140, 224, .03)');
   glow.addColorStop(1, 'rgba(70, 138, 222, 0)');
   optics.fillStyle = glow;
-  optics.fillRect(-108, -108, 216, 216);
+  optics.fillRect(-118, -118, 236, 236);
 
-  const glints = Array.from({ length: 12 }, () => ({
-    angle: random() * TAU, distance: 46 + random() * 38,
-    phase: random() * TAU, size: .32 + random() ** 1.8 * .95,
+  // Subtle twinkling stardust glints hovering around the snowflake's tips
+  const glints = Array.from({ length: 18 }, (_, i) => ({
+    angle: (i % 6) * (Math.PI / 3) - Math.PI / 2 + (random() - 0.5) * 0.42,
+    distance: 22 + random() * 44,
+    phase: random() * TAU,
+    size: 0.42 + (random() ** 1.9) * 1.15,
   }));
 
   return function drawRadiantStar(context, time, star, camera) {
     const screen = projectScenePoint(camera, star.x, star.y, star.z);
-    const size = screen.scale * star.radius * 275 / starRadius;
+    const size = screen.scale * star.radius * 228 / starRadius;
     const settle = smooth(SETTINGS.phases.ribbonEnd - .1, SETTINGS.phases.crown + .45, time);
-    const breathe = .97 + .03 * Math.sin(time * 1.55);
+    const breathe = .96 + .04 * Math.sin(time * 1.65);
     const impact = clamp((star.light - .93) * 2.15);
     context.save();
     context.translate((screen.x + 1) * 800, (1 - screen.y) * 450);
     context.scale(size, size);
 
-    const spread = (.62 + .34 * settle + .10 * impact) * breathe;
-    const radius = 128 * spread;
-    context.globalAlpha = .58 + .20 * settle + .06 * impact;
+    const spread = (.66 + .36 * settle + .12 * impact) * breathe;
+    const radius = 148 * spread;
+    context.globalCompositeOperation = 'screen';
+    context.globalAlpha = .68 + .20 * settle + .08 * impact;
     context.drawImage(corona, -radius, -radius, radius * 2, radius * 2);
 
-    context.fillStyle = '#e0f8ff';
+    context.save();
+    const sway = star.roll + settle * Math.sin(time * 0.55) * 0.14;
+    context.rotate(sway);
+    context.scale(Math.cos(star.yaw), 1);
+
+    // Draw the ethereal stardust-filigree snowflake with soft screen luminance
+    context.globalCompositeOperation = 'source-over';
+    context.globalAlpha = 0.94;
+    context.drawImage(metal, -64, -64, 128, 128);
+
+    // Additive light pass makes the snowflake genuinely glow like the particle tree
+    context.globalCompositeOperation = 'lighter';
+    context.globalAlpha = (0.34 + 0.14 * settle + 0.12 * impact) * breathe;
+    context.drawImage(metal, -64, -64, 128, 128);
+
+    // Twinkling frost micro-sparkles dancing on the snowflake
+    context.fillStyle = '#e8f9ff';
     for (const glint of glints) {
-      const blink = (.5 + .5 * Math.sin(glint.phase + time * 1.65)) ** 3;
-      const distance = glint.distance * spread;
-      context.globalAlpha = blink * (.30 + .24 * settle);
+      const blink = (.5 + .5 * Math.sin(glint.phase + time * 2.15)) ** 4;
+      const d = glint.distance * (.95 + .05 * breathe);
+      context.globalAlpha = blink * (.45 + .40 * settle);
       context.beginPath();
-      context.arc(Math.cos(glint.angle) * distance, Math.sin(glint.angle) * distance, glint.size, 0, TAU);
+      context.arc(Math.cos(glint.angle) * d, Math.sin(glint.angle) * d, glint.size, 0, TAU);
       context.fill();
     }
 
-    context.save();
-    context.rotate(star.roll + settle * time * 0.14);
-    context.scale(Math.cos(star.yaw), 1);
-    context.globalAlpha = 1;
-    context.drawImage(metal, -64, -64, 128, 128);
     context.restore();
     context.restore();
   };
